@@ -32,6 +32,29 @@
   <title>Out With It!</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2B5F2D">
+  <script>
+    // On Android, an invitation opens in the app. If the app is missing, the
+    // browser opens the fallback address: this page again, with "web" added.
+    (function () {
+      var query = new URLSearchParams(location.search);
+      var code = (query.get('code') || '').toUpperCase();
+      var agent = navigator.userAgent;
+      if (!/^[A-Z]{6}$/.test(code) || query.has('web')) return;
+      // Pages shown inside other apps ("wv") may not be able to do this.
+      if (!/Android/.test(agent) || /; wv\)/.test(agent)) return;
+      try {
+        // Only once, so reloading the page keeps the game in the browser.
+        if (sessionStorage.getItem('invite') === code) return;
+        sessionStorage.setItem('invite', code);
+      } catch (e) {
+        return;
+      }
+      var fallback = location.origin + location.pathname + '?code=' + code + '&web=1';
+      location.href = 'intent://invite/' + code +
+        '#Intent;scheme=outwithit;package=com.jake.outwithitgame;' +
+        'S.browser_fallback_url=' + encodeURIComponent(fallback) + ';end';
+    })();
+  </script>
   <style>html, body { background: #2B5F2D; overscroll-behavior: none; }</style>
 </head>
 <body>
